@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .name-input-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .name-input-section label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+
+        .name-input-section input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .name-input-section input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .question {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2d3748;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .option label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 16px;
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .reset-btn {
+            background: #6c757d;
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .copy-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .copy-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .feedback {
+            font-size: 18px;
+            margin: 15px 0;
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            font-size: 14px;
+            text-align: left;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: none;
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .button-container {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="toast" id="toast">Results copied to clipboard!</div>
+    
+    <div class="container">
+        <div class="header">
+            <h1 id="quizTitle">Quiz</h1>
+            <p id="quizSubtitle">Test your knowledge</p>
+        </div>
+
+        <div class="content">
+            <div class="name-input-section">
+                <label for="studentName">Enter Your Name:</label>
+                <input type="text" id="studentName" placeholder="Your full name" autocomplete="name">
+            </div>
+
+            <div id="quizForm"></div>
+
+            <div class="button-container">
+                <button type="button" class="submit-btn" onclick="submitQuiz()">Submit Quiz</button>
+                <button type="button" class="reset-btn" onclick="resetQuiz()">Reset</button>
+                <button type="button" class="copy-btn" id="copyBtn" onclick="copyResults()" disabled>Copy Results</button>
+            </div>
+
+            <div class="results" id="results">
+                <h2>Quiz Results</h2>
+                <div class="score" id="scoreDisplay"></div>
+                <div class="feedback" id="feedback"></div>
+                <div class="explanation" id="explanation"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // PASTE YOUR MCQs HERE
+        // ============================================
+        // Format: Copy and paste your questions below between the backticks
+        // Mark correct answers with **bold** or UPPERCASE or ***triple asterisks***
+        // 
+        // Example formats that work:
+        // "1. What is the capital of France?\nA) London\nB) **Paris**\nC) Berlin\nD) Madrid"
+        // "1. What is 2+2?\nA) 3\nB) ***4***\nC) 5\nD) 6"
+        // "1. Which is correct?\na) Wrong\nb) CORRECT ANSWER\nc) Wrong\nd) Wrong"
+        
+        const mcqText = `
+        
+        Team Performance Assessment, Team Development, Conflict & Grievance Management
+1. Which of the following is a criterion for successful team performance?
+A) Ignoring others’ ideas
+B) **Positive interpersonal attitudes and behaviours**
+C) Lack of motivation
+D) Avoiding teamwork
+E) None of the above
+
+2. What does “shared values” in a team mean?
+A) Team members compete with each other
+B) **Team members show trust, loyalty, and respect despite differences**
+C) Everyone works individually
+D) Team members avoid communication
+E) 1 & 2
+
+3. Why is good communication important in a team?
+A) **It ensures understanding, improves morale, and helps quick decision-making**
+B) It causes conflict
+C) It wastes time
+D) It reduces motivation
+E) Assists the bottom line
+
+4. What does co-operation in a team involve?
+A) Avoiding group goals
+B) **Working together toward shared objectives**
+C) Competing with teammates
+D) Ignoring management
+E) None of the above
+
+5. A characteristic of a successful team is:
+A) Members ignore deadlines
+B) **Members share a common goal and trust each other**
+C) Members hide information
+D) Members avoid accountability
+E) None of the above
+
+6. During the Forming stage, team members:
+A) Argue over leadership
+B) **Gather information and plan how to work together**
+C) Experience major conflict
+D) Avoid each other
+E) None of the above
+
+7. The Storming stage is characterized by:
+A) Calmness and stability
+B) **Disagreements and competition among members**
+C) Strong unity
+D) Task completion
+E) None of the above
+
+8. In the Norming stage, teams:
+A) Refuse to cooperate
+B) **Agree on roles, build respect, and work toward unity**
+C) Stop communicating
+D) Ignore goals
+E) None of the above
+
+9. The Performing stage involves:
+A) **High productivity and independence from the leader**
+B) Constant conflict
+C) Setting new goals
+D) Avoiding delegation
+E) None of the above
+
+10. What happens during the Adjourning stage?
+A) **The team completes tasks and dissolves**
+B) Members argue
+C) A new team forms
+D) Roles are reassigned
+E) None of the above
+
+11. Why are team dynamic theories important?
+A) To increase stress
+B) **They help assign roles and improve team performance**
+C) To create competition
+D) To ignore personalities
+E) 2 & 3
+
+12. Team dynamic theories assist leaders by:
+A) Reducing communication
+B) **Understanding personality types for better role allocation**
+C) Ignoring conflict
+D) Increasing tension
+E) None of the above
+
+13. What is a grievance?
+A) **An employee’s complaint or dissatisfaction about workplace issues**
+B) A disagreement between teams
+C) Lack of motivation
+D) A disciplinary procedure
+E) None of the above
+
+14. What is conflict?
+A) Employee happiness
+B) **A clash of opinions or ideas between individuals or groups**
+C) A grievance report
+D) Good teamwork
+E) None of the above
+
+15. Which of the following can cause workplace conflict?
+A) **Different goals, miscommunication, and limited resources**
+B) Good leadership
+C) Fair treatment
+D) Clear roles
+E) None of the above
+
+16. Which cause of conflict is correctly matched?
+A) Clear communication – Conflict  
+B) **Unfair workload – Conflict**
+C) Equality – Conflict  
+D) Proper teamwork – Conflict  
+E) All of the above
+
+17. One explanation for conflict in the workplace is:
+A) Strong leadership
+B) **Lack of recognition for good work**
+C) Clear job descriptions
+D) Good communication
+E) None of the above
+
+18. The first step in resolving conflict is to:
+A) Punish the employees
+B) **Acknowledge that there is a conflict**
+C) Fire those involved
+D) Avoid the issue
+E) None of the above
+
+19. In conflict resolution, after identifying the cause, the next step is to:
+A) **Arrange a meeting between conflicting parties**
+B) Ignore it
+C) Fire staff
+D) Delay discussion
+E) None of the above
+
+20. During conflict negotiations, each party should:
+A) Be interrupted frequently
+B) **Have a chance to express their opinions and feelings**
+C) Stay silent
+D) Leave early
+E) None of the above
+
+21. What is the first step in the grievance procedure?
+A) Writing to the CCMA
+B) **Reporting the incident verbally to the supervisor**
+C) Going straight to management
+D) Ignoring the issue
+E) All of the above
+
+22. If a grievance is not resolved by a supervisor, the employee should:
+A) Quit the job
+B) **Escalate it to the next level of management**
+C) Stay quiet
+D) Skip the process
+E) None of the above
+
+23. When should a grievance be referred to the CCMA?
+A) **If the employee is not satisfied with management’s final decision**
+B) After 1 day
+C) Before a hearing
+D) Without management input
+E) In order from the top
+
+24. A correct step in dealing with a difficult person is:
+A) Yelling at them
+B) Ignoring the issue
+C) **Meeting privately to discuss specific behaviours**
+D) Publicly embarrassing them
+E) None of the above
+
+25. When dealing with a complainer:
+A) **Listen but don’t acknowledge every complaint—move to problem solving**
+B) Argue with them
+C) Ignore them completely
+D) Agree with everything
+E) None of the above
+
+26. How should you handle an indecisive person?
+A) Let them delay decisions
+B) **Guide them through choices and stress the need for a decision**
+C) Avoid them
+D) Ignore deadlines
+E) None of the above
+
+27. When dealing with an overly agreeable person:
+A) **Be firm and follow up to ensure promises are kept**
+B) Ignore them
+C) Trust all their promises
+D) Encourage more promises
+E) 1 & 3
+
+28. What’s an effective strategy for dealing with an aggressive person?
+A) **Stay calm, allow them to express themselves, but be firm**
+B) Argue louder
+C) Avoid speaking to them
+D) Let them dominate
+E) None of the above
+
+29. What differentiates a grievance from a conflict?
+A) One uses karate and the other kung-fu
+B) They are the same
+C) **A grievance is an individual complaint; a conflict is a clash of opinions between parties**
+D) A grievance is group-based
+E) None of the above
+
+30. Why should communication channels stay open in the workplace?
+A) To increase tension
+B) **To prevent misunderstandings and encourage grievance reporting**
+C) To spread gossip
+D) To waste time
+E) Deal with customer complaints
+
+
+        `;
+        
+        // ============================================
+        // END OF MCQs - DON'T EDIT BELOW THIS LINE
+        // ============================================
+
+        let quizResults = null;
+        let quizData = [];
+
+        function parseMCQText(text) {
+            const questions = [];
+            const lines = text.trim().split('\n').filter(line => line.trim());
+            
+            let currentQuestion = null;
+            let currentOptions = [];
+            let correctIndex = -1;
+            let optionCount = 0;
+            let titleLine = '';
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                
+                // Check if it's a title (first non-empty line or lines without question numbers)
+                if (i === 0 && !line.match(/^\d+\./)) {
+                    titleLine = line;
+                    continue;
+                }
+                
+                // Check if line starts with a number (new question)
+                const questionMatch = line.match(/^(\d+)\.\s*(.+)/);
+                if (questionMatch) {
+                    // Save previous question if exists
+                    if (currentQuestion && currentOptions.length > 0) {
+                        questions.push({
+                            question: currentQuestion,
+                            options: currentOptions,
+                            correct: correctIndex
+                        });
+                    }
+                    
+                    // Start new question
+                    currentQuestion = questionMatch[2];
+                    currentOptions = [];
+                    correctIndex = -1;
+                    optionCount = 0;
+                    continue;
+                }
+                
+                // Check if line is an option (A), B), a), b), etc.)
+                const optionMatch = line.match(/^([A-Za-z])\)\s*(.+)/);
+                if (optionMatch && currentQuestion) {
+                    let optionText = optionMatch[2];
+                    
+                    // Check if this option is marked as correct
+                    // Support **bold**, ***triple***, UPPERCASE, or [CORRECT] markers
+                    const isBold = optionText.includes('**') || optionText.includes('***');
+                    const isUppercase = optionText === optionText.toUpperCase() && 
+                                       optionText !== optionText.toLowerCase() &&
+                                       !optionText.includes('**');
+                    const hasCorrectMarker = optionText.toUpperCase().includes('[CORRECT]') || 
+                                            optionText.toUpperCase().includes('(CORRECT)');
+                    
+                    if (isBold || hasCorrectMarker) {
+                        correctIndex = optionCount;
+                        // Remove markdown and markers
+                        optionText = optionText.replace(/\*\*/g, '').replace(/\*\*\*/g, '')
+                                              .replace(/\[CORRECT\]/gi, '').replace(/\(CORRECT\)/gi, '').trim();
+                    } else if (isUppercase && optionText.length > 3) {
+                        // Only treat as correct if it's clearly uppercase (longer than 3 chars)
+                        correctIndex = optionCount;
+                    }
+                    
+                    currentOptions.push(optionText);
+                    optionCount++;
+                }
+            }
+            
+            // Don't forget the last question
+            if (currentQuestion && currentOptions.length > 0) {
+                questions.push({
+                    question: currentQuestion,
+                    options: currentOptions,
+                    correct: correctIndex
+                });
+            }
+            
+            return { title: titleLine, questions: questions };
+        }
+
+        function generateQuiz() {
+            const parsed = parseMCQText(mcqText);
+            quizData = parsed.questions;
+            
+            // Update title if found
+            if (parsed.title) {
+                document.getElementById('quizTitle').textContent = parsed.title;
+                document.getElementById('quizSubtitle').textContent = `${quizData.length} Questions`;
+            }
+            
+            const quizForm = document.getElementById('quizForm');
+            let html = '';
+
+            quizData.forEach((q, index) => {
+                const qNum = index + 1;
+                const qId = `q${qNum}`;
+                
+                html += `
+                    <div class="question-container">
+                        <div class="question-number">Question ${qNum} of ${quizData.length}</div>
+                        <div class="question">${q.question}</div>
+                        <div class="options">`;
+                
+                q.options.forEach((option, optIndex) => {
+                    const optId = `${qId}_${optIndex}`;
+                    html += `
+                            <div class="option" onclick="selectOption(this, '${qId}', ${optIndex})">
+                                <input type="radio" name="${qId}" value="${optIndex}" id="${optId}">
+                                <label for="${optId}">${option}</label>
+                            </div>`;
+                });
+                
+                html += `
+                        </div>
+                    </div>`;
+            });
+
+            quizForm.innerHTML = html;
+        }
+
+        function selectOption(element, questionName, value) {
+            const radio = document.getElementById(`${questionName}_${value}`);
+            radio.checked = true;
+        }
+
+        function submitQuiz() {
+            const studentName = document.getElementById('studentName').value.trim();
+            
+            if (!studentName) {
+                alert('Please enter your name before submitting.');
+                document.getElementById('studentName').focus();
+                return;
+            }
+
+            let score = 0;
+            let totalQuestions = quizData.length;
+            let detailedResults = [];
+
+            // Check answers
+            quizData.forEach((q, index) => {
+                const qNum = index + 1;
+                const qId = `q${qNum}`;
+                const selectedOption = document.querySelector(`input[name="${qId}"]:checked`);
+                const options = document.querySelectorAll(`input[name="${qId}"]`);
+                
+                if (selectedOption) {
+                    const selectedIndex = parseInt(selectedOption.value);
+                    const isCorrect = selectedIndex === q.correct;
+                    
+                    if (isCorrect) {
+                        score++;
+                        selectedOption.parentElement.classList.add('correct');
+                    } else {
+                        selectedOption.parentElement.classList.add('incorrect');
+                    }
+                    
+                    // Show correct answer
+                    options.forEach((opt, optIndex) => {
+                        if (optIndex === q.correct) {
+                            opt.parentElement.classList.add('correct');
+                        }
+                    });
+
+                    detailedResults.push({
+                        question: q.question,
+                        selected: q.options[selectedIndex],
+                        correct: q.options[q.correct],
+                        isCorrect: isCorrect
+                    });
+                } else {
+                    // Show correct answer even if not answered
+                    options.forEach((opt, optIndex) => {
+                        if (optIndex === q.correct) {
+                            opt.parentElement.classList.add('correct');
+                        }
+                    });
+
+                    detailedResults.push({
+                        question: q.question,
+                        selected: "No answer provided",
+                        correct: q.options[q.correct],
+                        isCorrect: false
+                    });
+                }
+            });
+
+            // Calculate percentage
+            const percentage = Math.round((score / totalQuestions) * 100);
+
+            // Display results
+            const resultsDiv = document.getElementById('results');
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const feedback = document.getElementById('feedback');
+            const explanation = document.getElementById('explanation');
+
+            scoreDisplay.textContent = `${score} / ${totalQuestions}`;
+            
+            let feedbackText = '';
+            if (percentage >= 90) {
+                feedbackText = '🎉 Outstanding! Excellent work!';
+            } else if (percentage >= 75) {
+                feedbackText = '👏 Great job! Strong understanding!';
+            } else if (percentage >= 60) {
+                feedbackText = '👍 Good effort! Keep studying!';
+            } else {
+                feedbackText = '📚 Keep practicing! Review and try again.';
+            }
+            
+            feedback.textContent = feedbackText;
+            explanation.innerHTML = `<strong>Your Score: ${percentage}%</strong><br>You answered ${score} out of ${totalQuestions} questions correctly.`;
+
+            resultsDiv.classList.add('show');
+            
+            // Store results for copying
+            quizResults = {
+                name: studentName,
+                score: score,
+                total: totalQuestions,
+                percentage: percentage,
+                details: detailedResults
+            };
+
+            // Enable copy button
+            document.getElementById('copyBtn').disabled = false;
+
+            // Disable form inputs
+            const inputs = document.querySelectorAll('input[type="radio"]');
+            inputs.forEach(input => input.disabled = true);
+            document.getElementById('studentName').disabled = true;
+
+            // Scroll to results
+            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function resetQuiz() {
+            // Clear all radio selections
+            const inputs = document.querySelectorAll('input[type="radio"]');
+            inputs.forEach(input => {
+                input.checked = false;
+                input.disabled = false;
+            });
+            
+            // Remove all styling
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+            });
+
+            // Hide results
+            document.getElementById('results').classList.remove('show');
+
+            // Enable name input
+            document.getElementById('studentName').disabled = false;
+
+            // Disable copy button
+            document.getElementById('copyBtn').disabled = true;
+            quizResults = null;
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function copyResults() {
+            if (!quizResults) return;
+
+            const quizTitle = document.getElementById('quizTitle').textContent;
+            
+            let resultText = `📝 ${quizTitle.toUpperCase()} - RESULTS\n`;
+            resultText += `================================\n\n`;
+            resultText += `Student Name: ${quizResults.name}\n`;
+            resultText += `Score: ${quizResults.score}/${quizResults.total} (${quizResults.percentage}%)\n`;
+            resultText += `Date: ${new Date().toLocaleString()}\n\n`;
+            resultText += `DETAILED ANSWERS:\n`;
+            resultText += `================================\n\n`;
+
+            quizResults.details.forEach((result, index) => {
+                resultText += `Question ${index + 1}: ${result.question}\n`;
+                resultText += `Your answer: ${result.selected}\n`;
+                resultText += `Correct answer: ${result.correct}\n`;
+                resultText += `Status: ${result.isCorrect ? '✓ Correct' : '✗ Incorrect'}\n\n`;
+            });
+
+            resultText += `================================\n`;
+
+            // Copy to clipboard
+            navigator.clipboard.writeText(resultText).then(() => {
+                // Show toast notification
+                const toast = document.getElementById('toast');
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }).catch(err => {
+                alert('Failed to copy results. Please try again.');
+                console.error('Copy failed:', err);
+            });
+        }
+
+        // Initialize quiz on page load
+        generateQuiz();
+    </script>
+</body>
+</html>
